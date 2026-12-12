@@ -33,8 +33,6 @@ export async function POST(request: NextRequest) {
       : parsed.data.type === "image/webp" ? new TextDecoder().decode(bytes.slice(0, 4)) === "RIFF" && new TextDecoder().decode(bytes.slice(8, 12)) === "WEBP"
         : new TextDecoder().decode(bytes.slice(4, 12)).startsWith("ftypavif") || new TextDecoder().decode(bytes.slice(4, 12)).startsWith("ftypavis");
   if (!signatureMatches) return NextResponse.json({ error: "The image file does not match its content type." }, { status: 400 });
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return NextResponse.json({ error: "Image storage is not configured." }, { status: 503 });
-
   const file = parsed.data;
   const extension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" } as const)[file.type as "image/jpeg" | "image/png" | "image/webp" | "image/avif"];
   try {
