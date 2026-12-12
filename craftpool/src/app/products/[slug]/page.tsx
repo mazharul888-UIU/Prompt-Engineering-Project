@@ -8,6 +8,7 @@ import { AddToCartButton } from "@/components/store/add-to-cart-button";
 import { SiteNav } from "@/components/store/site-nav";
 import { SiteFooter } from "@/components/store/site-footer";
 import { startProductConversationAction } from "@/app/actions/chat";
+import { ReviewForm } from "@/components/store/review-form";
 
 export const revalidate = 60;
 
@@ -47,6 +48,7 @@ export default async function ProductDetailPage({ params }: Props) {
     </div>
     <section className="review-section" id="reviews"><div className="review-heading"><div><p className="store-eyebrow">KIND WORDS</p><h2>Customer <em>reviews</em></h2></div><span>★ {product.avgRating.toFixed(1)} · {product._count.reviews} reviews</span></div>
       {product.reviews.length ? <div className="review-list">{product.reviews.map((review) => <article className="review-card" key={review.id}><div className="review-card-top"><strong>{review.user.name}</strong><span>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span></div><time dateTime={review.createdAt.toISOString()}>{review.createdAt.toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric" })}</time>{review.body && <p>{review.body}</p>}</article>)}</div> : <p className="no-reviews">No reviews yet. Be the first to share what you think.</p>}
+      <div className="review-form-panel"><h3>Share your experience</h3><p>Reviews are available to customers after purchase.</p><ReviewForm productId={product.id} /></div>
     </section>
   </main><SiteFooter /></>;
 }
