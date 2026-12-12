@@ -1,0 +1,10 @@
+.route-state { width: min(100% - 32px, 620px); min-height: 42vh; margin: 0 auto; padding-block: clamp(4rem, 12vh, 8rem); text-align: center; }
+.route-state h1 { margin: .5rem 0; font-family: Georgia, serif; font-size: clamp(2rem, 7vw, 3.3rem); font-weight: 500; }
+.route-state > p:not(.store-eyebrow) { margin: .5rem 0 1.25rem; color: #73746b; line-height: 1.65; }
+.route-state-loading { display: grid; justify-items: center; align-content: start; gap: .75rem; }
+.route-loading-mark { width: 34px; height: 34px; border: 3px solid #e7e5dc; border-top-color: #3e503b; border-radius: 50%; animation: route-spin .8s linear infinite; }
+.route-loading-line,.route-loading-block { width: min(100%, 380px); height: 14px; border-radius: 5px; background: linear-gradient(90deg,#eeede7 25%,#f6f5f0 37%,#eeede7 63%); background-size: 400% 100%; animation: route-shimmer 1.4s ease infinite; }
+.route-loading-line.short { width: min(70%, 250px); }.route-loading-block { height: 130px; margin-top: .75rem; }
+@keyframes route-spin { to { transform: rotate(360deg); } }@keyframes route-shimmer { to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .route-loading-mark,.route-loading-line,.route-loading-block { animation: none; } }
+:focus-visible { outline: 3px solid #a66c42; outline-offset: 3px; }

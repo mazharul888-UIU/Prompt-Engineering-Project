@@ -1,0 +1,49 @@
+.group-deals-home { padding-block: 3rem 4rem; background: #f7f1e9; }
+.group-deals-page { min-height: 70vh; padding-block: 3rem 5rem; }
+.group-deals-heading { max-width: 48rem; margin: 0 auto 2.25rem; text-align: center; }
+.group-deals-heading h1, .seller-deals-page h1 { margin: .35rem 0; font-family: var(--font-serif, Georgia, serif); font-size: clamp(2.5rem, 7vw, 4rem); font-weight: 500; }
+.group-deals-heading > p:not(.store-eyebrow) { max-width: 40rem; margin: .6rem auto 1.2rem; color: var(--muted-foreground); }
+.group-deal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.group-deal-card { display: grid; grid-template-columns: minmax(9rem, .8fr) minmax(0, 1.2fr); overflow: hidden; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); }
+.group-deal-image { position: relative; display: block; min-height: 16rem; background: #eee4d8; }
+.group-deal-image img { object-fit: cover; }
+.group-deal-copy { min-width: 0; padding: 1.1rem; }
+.group-deal-copy .store-eyebrow { margin: 0 0 .35rem; font-size: .66rem; }
+.group-deal-copy h2 { margin: 0 0 .6rem; font-family: var(--font-serif, Georgia, serif); font-size: 1.4rem; font-weight: 500; line-height: 1.15; }
+.group-deal-copy h2 a { color: inherit; text-decoration: none; }
+.group-deal-price { display: flex; align-items: baseline; gap: .5rem; margin-bottom: .85rem; }
+.group-deal-price strong { font-size: 1.5rem; }
+.group-deal-price del { color: var(--muted-foreground); font-size: .85rem; }
+.group-deal-price > span { padding: .18rem .45rem; border-radius: 999px; background: #e9f1e7; color: #365c37; font-size: .7rem; font-weight: 700; }
+.group-deal-progress-label { display: flex; justify-content: space-between; gap: .5rem; margin-bottom: .35rem; color: var(--muted-foreground); font-size: .73rem; }
+.group-deal-progress { height: .5rem; overflow: hidden; border-radius: 999px; background: #eee8e1; }
+.group-deal-progress span { display: block; height: 100%; border-radius: inherit; background: #8b674b; transition: width .35s ease; }
+.group-deal-bottom { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: 1rem; }
+.group-deal-countdown { color: var(--muted-foreground); font-size: .75rem; }
+.group-deal-bottom .store-button { flex: 0 0 auto; padding: .65rem .9rem; font-size: .82rem; }
+.group-deal-joined { color: #365c37; font-size: .82rem; font-weight: 700; }
+.group-deal-details { max-width: 48rem; margin: 2rem auto 0; padding: 1.5rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); }
+.group-deal-details h1 { margin: .35rem 0 .6rem; font-family: var(--font-serif, Georgia, serif); font-weight: 500; }
+.group-deal-details > p:not(.store-eyebrow) { color: var(--muted-foreground); line-height: 1.6; }
+.group-deal-details ol { display: grid; gap: .5rem; padding: 0; list-style: none; }
+.group-deal-details li { display: flex; justify-content: space-between; gap: .75rem; padding: .75rem 0; border-bottom: 1px solid var(--border); }
+.group-deal-details li span { color: var(--muted-foreground); }
+.seller-deals-page { padding-block: 2rem 5rem; }
+.seller-deals-page .new-product-panel { margin-bottom: 2.5rem; }
+.seller-deals-page .dashboard-heading { margin-block: 1.2rem 2rem; }
+.seller-dashboard-actions { display: flex; align-items: center; gap: .6rem; }
+.seller-secondary-button { display: inline-flex; min-height: 40px; align-items: center; padding: 0 14px; border: 1px solid #dfe1d8; border-radius: 4px; color: #465b40; font-size: 10px; font-weight: 600; text-decoration: none; }
+.seller-deals-page .group-deal-form { max-width: 42rem; }
+.seller-deals-page .seller-table a { color: inherit; }
+@media (max-width: 800px) {
+  .group-deal-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .group-deal-card { grid-template-columns: 1fr; }
+  .group-deal-image { min-height: 12rem; }
+  .group-deal-bottom { align-items: flex-start; flex-direction: column; }
+  .group-deal-bottom .store-button { width: 100%; }
+  .group-deal-details { padding: 1rem; }
+  .group-deal-details li { align-items: start; flex-direction: column; }
+  .seller-dashboard-actions { align-items: stretch; flex-direction: column; }
+}
