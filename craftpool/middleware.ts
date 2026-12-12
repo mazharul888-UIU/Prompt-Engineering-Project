@@ -14,7 +14,10 @@ export default auth((request) => {
       ? "SELLER"
       : null;
 
-  if (isAuthPage && user) return NextResponse.redirect(new URL("/account", request.url));
+  if (isAuthPage && user) {
+    const portal = user.role === "ADMIN" ? "/admin" : user.role === "SELLER" ? "/seller" : "/account";
+    return NextResponse.redirect(new URL(portal, request.url));
+  }
   if ((pathname.startsWith("/account") || requiredRole) && !user) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("callbackUrl", `${pathname}${search}`);

@@ -18,7 +18,7 @@ export default async function AccountPage() {
   return <main className="account-shell">
     <header className="account-header"><Link className="auth-brand" href="/">craftpool<span>.</span></Link><div className="account-header-actions"><span>{user.email}</span><form action={logoutAction}><button className="subtle-button">Sign out</button></form></div></header>
     <div className="account-content"><div className="account-title"><p className="eyebrow">YOUR CRAFTPOOL</p><h1>Account settings</h1><p>Manage your profile and delivery details.</p></div>
-      <div className="account-role">Account type <strong>{user.role.toLowerCase()}</strong><Link href="/account/orders">View orders →</Link></div>
+      <div className="account-role">Account type <strong>{user.role.toLowerCase()}</strong>{user.role === "SELLER" && <Link href="/seller">Open seller dashboard →</Link>}<Link href="/account/orders">View orders →</Link></div>
       <ProfileForms name={user.name} avatarUrl={user.avatarUrl} addresses={user.addresses} />
     </div>
   </main>;

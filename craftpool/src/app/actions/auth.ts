@@ -73,11 +73,12 @@ export async function registerAction(_: ActionState, formData: FormData): Promis
     return { error: "Could not create your account. Please try again." };
   }
 
+  const portalPath = role === Role.SELLER ? "/seller" : "/account";
   try {
-    await signIn("credentials", { email: user.email, password, redirectTo: "/account" });
+    await signIn("credentials", { email: user.email, password, redirectTo: portalPath });
   } catch (error) {
     if (error instanceof AuthError) return { error: "Account created. Please sign in." };
     throw error;
   }
-  redirect("/account");
+  redirect(portalPath);
 }
