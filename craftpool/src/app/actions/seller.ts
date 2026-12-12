@@ -40,6 +40,25 @@ export async function createSellerProductAction(_: ActionState, formData: FormDa
   return { success: "Product added." };
 }
 
+export async function createInitialSellerCategoryAction(_: ActionState, formData: FormData): Promise<ActionState> {
+  const access = await getCurrentSeller();
+  if (!access) return { error: "Seller access required." };
+  const parsed = z.object({ name: z.string().trim().min(2).max(60) }).safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Enter a category name." };
+  const slug = parsed.data.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  if (!slug) return { error: "Use a category name with letters or numbers." };
+  try {
+    await prisma.$transaction(async (tx) => {
+      if (await tx.category.count()) throw new Error("CATEGORY_EXISTS");
+      await tx.category.create({ data: { name: parsed.data.name, slug } });
+    }, { isolationLevel: "Serializable" });
+  } catch {
+    return { error: "A category is already available, or this name is already used. Refresh and choose it from the list." };
+  }
+  revalidatePath("/seller"); revalidatePath("/products");
+  return { success: "Category created. You can now add your product." };
+}
+
 export async function updateSellerProductAction(productId: string, _: ActionState, formData: FormData): Promise<ActionState> {
   const access = await getCurrentSeller();
   if (!access) return { error: "Seller access required." };
