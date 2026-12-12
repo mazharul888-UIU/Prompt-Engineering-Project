@@ -16,7 +16,7 @@ const querySchema = z.object({
   maxPrice: z.string().regex(/^\d{1,7}(\.\d{1,2})?$/).optional().catch(undefined),
   minRating: z.enum(["1", "2", "3", "4", "5"]).optional().catch(undefined),
   sort: z.enum(["newest", "price-asc", "price-desc", "rating"]).optional().catch("newest"),
-  page: z.string().regex(/^\d{1,6}$/).optional().catch("1"),
+  page: z.string().regex(/^\d{1,6}$/).catch("1").default("1"),
 }).superRefine((values, context) => {
   if (values.minPrice && values.maxPrice && Number(values.minPrice) > Number(values.maxPrice)) context.addIssue({ code: "custom", path: ["maxPrice"], message: "Maximum price must be at least the minimum price." });
 });

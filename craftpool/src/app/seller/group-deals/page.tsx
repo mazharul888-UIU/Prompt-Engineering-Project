@@ -10,7 +10,7 @@ import { SiteNav } from "@/components/store/site-nav";
 import { SiteFooter } from "@/components/store/site-footer";
 
 const PAGE_SIZE = 10;
-const pageSchema = z.string().regex(/^\d{1,6}$/).optional().catch("1");
+const pageSchema = z.string().regex(/^\d{1,6}$/).catch("1").default("1");
 
 export default async function SellerGroupDealsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const access = await getCurrentSeller();

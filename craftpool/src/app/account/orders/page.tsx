@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { SiteNav } from "@/components/store/site-nav";
 import { SiteFooter } from "@/components/store/site-footer";
 
-const pageSchema = z.string().regex(/^\d{1,6}$/).optional().catch("1");
+const pageSchema = z.string().regex(/^\d{1,6}$/).catch("1").default("1");
 const PAGE_SIZE = 10;
 
 export default async function OrderListPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {

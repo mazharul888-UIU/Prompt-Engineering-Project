@@ -10,7 +10,7 @@ import { SiteFooter } from "@/components/store/site-footer";
 import type { Metadata } from "next";
 
 const PAGE_SIZE = 12;
-const pageSchema = z.string().regex(/^\d{1,6}$/).optional().catch("1");
+const pageSchema = z.string().regex(/^\d{1,6}$/).catch("1").default("1");
 export const metadata: Metadata = { title: "Group deals", description: "Join a group buy on handmade goods and unlock lower prices together.", alternates: { canonical: "/group-deals" } };
 
 export default async function GroupDealsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {

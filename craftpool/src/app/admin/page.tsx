@@ -7,7 +7,7 @@ import { AdminOrderStatusForm, CategoryForm, DeleteCategoryForm, DeleteUserForm,
 import { SiteNav } from "@/components/store/site-nav";
 import { SiteFooter } from "@/components/store/site-footer";
 
-const pageSchema = z.string().regex(/^\d{1,6}$/).optional().catch("1");
+const pageSchema = z.string().regex(/^\d{1,6}$/).catch("1").default("1");
 const PAGE_SIZE = 10;
 type Params = Promise<Record<string, string | string[] | undefined>>;
 function first(value: string | string[] | undefined) { return Array.isArray(value) ? value[0] : value; }
