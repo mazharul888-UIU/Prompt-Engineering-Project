@@ -17,8 +17,8 @@ const imageList = z.string().transform((value, context) => {
 const productSchema = z.object({
   title: z.string().trim().min(3).max(120),
   description: z.string().trim().min(10).max(5000),
-  price: z.string().regex(/^\d{1,7}(\.\d{1,2})?$/).transform(Number).pipe(z.number().positive().max(1000000)),
-  stock: z.string().regex(/^\d{1,6}$/).transform(Number).pipe(z.number().int().min(0).max(999999)),
+  price: z.string().trim().regex(/^\$?(?:\d{1,7}|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/, "Enter a price like 24.99 or 1,000.00.").transform((value) => Number(value.replace(/[$,]/g, ""))).pipe(z.number().finite().positive().max(1000000)),
+  stock: z.string().trim().regex(/^\d{1,6}$/, "Stock must be a whole number between 0 and 999,999.").transform(Number).pipe(z.number().int().min(0).max(999999)),
   categoryId: z.cuid(),
   images: imageList,
 });
