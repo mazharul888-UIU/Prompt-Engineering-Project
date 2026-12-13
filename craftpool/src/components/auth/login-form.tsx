@@ -9,7 +9,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
   const [state, action, pending] = useActionState(loginAction, {});
   return (
     <form action={action} className="auth-form">
-      <input type="hidden" name="callbackUrl" value={callbackUrl ?? "/account"} />
+      <input type="hidden" name="callbackUrl" value={callbackUrl ?? ""} />
       <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
       <label>Password<input name="password" type="password" autoComplete="current-password" required minLength={8} maxLength={128} /></label>
       <ActionMessage state={state} />

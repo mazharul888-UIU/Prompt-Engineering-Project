@@ -37,6 +37,7 @@ export async function updateProfileAction(_: ActionState, formData: FormData): P
 
   await prisma.user.update({ where: { id: session.user.id }, data: parsed.data });
   revalidatePath("/account");
+  revalidatePath("/account/profile");
   return { success: "Profile saved." };
 }
 
@@ -56,6 +57,7 @@ export async function saveAddressAction(_: ActionState, formData: FormData): Pro
     }
   });
   revalidatePath("/account");
+  revalidatePath("/account/profile");
   return { success: "Address saved." };
 }
 
@@ -66,6 +68,7 @@ export async function deleteAddressAction(formData: FormData): Promise<void> {
   if (!parsed.success) return;
   await prisma.address.deleteMany({ where: { id: parsed.data.id, userId: session.user.id } });
   revalidatePath("/account");
+  revalidatePath("/account/profile");
 }
 
 export async function logoutAction(): Promise<void> {

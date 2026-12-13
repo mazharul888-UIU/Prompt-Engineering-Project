@@ -69,8 +69,11 @@ export async function loginAction(_: ActionState, formData: FormData): Promise<A
   const parsed = loginSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "Enter a valid email and password." };
 
-  const requested = parsed.data.callbackUrl ?? "/account";
-  const callbackUrl = requested.startsWith("/") && !requested.startsWith("//") ? requested : "/account";
+  const requested = parsed.data.callbackUrl?.trim();
+  const requestedIsSafe = Boolean(requested && requested.startsWith("/") && !requested.startsWith("//"));
+  const account = await prisma.user.findUnique({ where: { email: parsed.data.email }, select: { role: true } });
+  const portalUrl = account?.role === Role.ADMIN ? "/admin" : account?.role === Role.SELLER ? "/seller" : "/account";
+  const callbackUrl = requestedIsSafe && requested !== "/account" ? requested! : portalUrl;
   try {
     await signIn("credentials", { ...parsed.data, redirectTo: callbackUrl });
   } catch (error) {

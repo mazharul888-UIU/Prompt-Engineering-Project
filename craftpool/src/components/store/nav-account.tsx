@@ -10,7 +10,7 @@ type SessionResponse = { user?: { id?: string; role?: Role } } | null;
 
 export function NavAccount() {
   const pathname = usePathname();
-  const protectedRole: Role | null = pathname.startsWith("/seller") ? "SELLER" : pathname.startsWith("/admin") ? "ADMIN" : ["/account", "/checkout", "/inbox"].some((path) => pathname === path || pathname.startsWith(`${path}/`)) ? "CUSTOMER" : null;
+  const protectedRole: Role | null = pathname.startsWith("/seller") ? "SELLER" : pathname.startsWith("/admin") ? "ADMIN" : null;
   const [role, setRole] = useState<Role | null>(protectedRole);
   const [checked, setChecked] = useState(protectedRole !== null);
 
@@ -39,5 +39,5 @@ export function NavAccount() {
   if (!role) return <><Link href="/login">Sign in</Link><Link className="store-join" href="/register">Join free</Link></>;
 
   const href = role === "SELLER" ? "/seller" : role === "ADMIN" ? "/admin" : "/account";
-  return <><Link href={href} className="nav-account-link">Account</Link><form action={logoutAction}><button className="nav-signout">Log out</button></form></>;
+  return <><Link href={href} className="nav-account-link">Dashboard</Link><Link href="/account/profile" className="nav-account-link nav-profile-link">Profile</Link><form action={logoutAction}><button className="nav-signout">Log out</button></form></>;
 }
