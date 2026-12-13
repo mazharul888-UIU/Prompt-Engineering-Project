@@ -8,6 +8,7 @@ import { z } from "zod";
 import { signIn } from "@/../auth";
 import { prisma } from "@/lib/prisma";
 import { headers } from "next/headers";
+import { timingSafeEqual } from "node:crypto";
 import { clientAddress, consumeRateLimit } from "@/lib/rate-limit";
 
 export type ActionState = { error?: string; success?: string };
@@ -28,6 +29,37 @@ const registerSchema = z.object({
   path: ["shopName"],
   message: "Shop name must be at least 2 characters.",
 });
+
+const bootstrapAdminSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  email: z.email().transform((value) => value.toLowerCase().trim()),
+  password: z.string().min(12).max(128),
+  setupCode: z.string().trim().min(1).max(200),
+});
+
+export async function bootstrapAdminAction(_: ActionState, formData: FormData): Promise<ActionState> {
+  const ip = clientAddress(await headers());
+  const rate = await consumeRateLimit("auth-register-ip", ip);
+  if (!rate.success) return { error: "Too many setup attempts. Try again later." };
+  const parsed = bootstrapAdminSchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the setup form." };
+  const expectedCode = process.env.ADMIN_BOOTSTRAP_SECRET;
+  if (!expectedCode) return { error: "Admin setup is not configured yet." };
+  const provided = Buffer.from(parsed.data.setupCode);
+  const expected = Buffer.from(expectedCode);
+  if (provided.length !== expected.length || !timingSafeEqual(provided, expected)) return { error: "Setup code is incorrect." };
+
+  const passwordHash = await hash(parsed.data.password, 12);
+  try {
+    await prisma.$transaction(async (tx) => {
+      if (await tx.user.count({ where: { role: Role.ADMIN } })) throw new Error("ADMIN_EXISTS");
+      await tx.user.create({ data: { name: parsed.data.name, email: parsed.data.email, passwordHash, role: Role.ADMIN } });
+    }, { isolationLevel: "Serializable" });
+  } catch {
+    return { error: "An admin already exists, or this email is already registered." };
+  }
+  return { success: "Admin account created. Sign in to open the admin portal and answer support messages." };
+}
 
 function formValues(formData: FormData) {
   return Object.fromEntries(formData.entries());

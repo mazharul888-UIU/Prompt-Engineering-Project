@@ -46,7 +46,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
 
   return <><SiteNav /><main className="store-wrap inbox-page">
     <div className="inbox-heading"><div><p className="store-eyebrow">GOOD CONVERSATIONS</p><h1>Your inbox</h1><p>Keep in touch with the makers behind your favorite finds.</p></div><form action={startSupportConversationAction}><button className="store-button">Message support</button></form></div>
-    {parsedQuery.support === "unavailable" && <p className="form-error">Support isn’t available right now. Please check back soon.</p>}{parsedQuery.support === "limited" && <p className="form-error">You’ve started too many conversations. Try again later.</p>}
+    {parsedQuery.support === "unavailable" && <p className="inbox-support-notice">Support is not set up yet. <Link href="/setup-admin">Create the first admin account</Link> to start receiving support messages.</p>}{parsedQuery.support === "limited" && <p className="form-error">You’ve started too many conversations. Try again later.</p>}
     {!memberships.length ? <section className="inbox-empty"><span>✳</span><h2>No messages yet.</h2><p>Message a maker from a product or order page whenever you need a hand.</p><Link className="store-button" href="/products">Explore handmade finds</Link></section> : <div className="inbox-list">{memberships.map((membership) => {
       const conversation = membership.conversation;
       const other = conversation.participants[0]?.user;

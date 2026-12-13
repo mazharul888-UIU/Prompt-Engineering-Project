@@ -52,3 +52,4 @@
   .chat-window { min-height: 70vh; }
   .chat-message { max-width: 92%; }
 }
+.inbox-support-notice{margin:16px 0 0;padding:12px 14px;border:1px solid #eadacb;border-radius:4px;background:#fbf6f0;color:#686258;font-size:11px;line-height:1.6}.inbox-support-notice a{color:#43563e;font-weight:700;text-decoration:underline;text-underline-offset:2px}
