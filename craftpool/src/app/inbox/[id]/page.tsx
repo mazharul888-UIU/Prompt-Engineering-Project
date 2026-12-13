@@ -16,7 +16,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
   const membership = await prisma.conversationParticipant.findUnique({
     where: { conversationId_userId: { conversationId: parsed.data, userId: session.user.id } },
     select: { id: true, conversation: { select: {
-      id: true,
+      id: true, key: true,
       product: { select: { title: true, slug: true } },
       order: { select: { id: true } },
       participants: { where: { userId: { not: session.user.id } }, select: { user: { select: { name: true, sellerProfile: { select: { shopName: true } } } } } },
@@ -31,7 +31,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
 
   return <><SiteNav /><main className="store-wrap chat-page">
     <Link href="/inbox" className="orders-back">← Inbox</Link>
-    <section className="chat-card"><header className="chat-header"><span className="inbox-avatar">{(other?.sellerProfile?.shopName ?? other?.name ?? "C").slice(0, 1).toUpperCase()}</span><div><p className="store-eyebrow">{conversation.product ? "PRODUCT CONVERSATION" : conversation.order ? "ORDER CONVERSATION" : "CRAFTPOOL SUPPORT"}</p><h1>{other?.sellerProfile?.shopName ?? other?.name ?? "CraftPool support"}</h1>{conversation.product && <Link href={`/products/${conversation.product.slug}`}>{conversation.product.title}</Link>}</div></header>
+    <section className="chat-card"><header className="chat-header"><span className="inbox-avatar">{(other?.sellerProfile?.shopName ?? other?.name ?? "C").slice(0, 1).toUpperCase()}</span><div><p className="store-eyebrow">{conversation.product ? "PRODUCT CONVERSATION" : conversation.order ? "ORDER CONVERSATION" : conversation.key.startsWith("support:") ? "CRAFTPOOL SUPPORT" : "DIRECT MESSAGE"}</p><h1>{other?.sellerProfile?.shopName ?? other?.name ?? "CraftPool support"}</h1>{conversation.product && <Link href={`/products/${conversation.product.slug}`}>{conversation.product.title}</Link>}</div></header>
       <ChatWindow conversationId={conversation.id} currentUserId={session.user.id} initialMessages={messages} />
     </section>
   </main><SiteFooter /></>;

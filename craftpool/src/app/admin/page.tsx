@@ -4,6 +4,7 @@ import { z } from "zod";
 import { auth } from "@/../auth";
 import { prisma } from "@/lib/prisma";
 import { AdminOrderStatusForm, CategoryForm, DeleteCategoryForm, DeleteUserForm, SellerProfileForm, UserRoleForm } from "@/components/admin/admin-forms";
+import { AdminMessageUserButton } from "@/components/admin/admin-message-user-button";
 import { SiteNav } from "@/components/store/site-nav";
 import { SiteFooter } from "@/components/store/site-footer";
 
@@ -39,7 +40,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   };
   const [users, sellers, categories, orders] = await Promise.all([
     prisma.user.findMany({ orderBy: { createdAt: "desc" }, skip: (current.users - 1) * PAGE_SIZE, take: PAGE_SIZE, select: { id: true, name: true, email: true, role: true, createdAt: true, sellerProfile: { select: { shopName: true } } } }),
-    prisma.sellerProfile.findMany({ orderBy: { createdAt: "desc" }, skip: (current.sellers - 1) * PAGE_SIZE, take: PAGE_SIZE, select: { id: true, shopName: true, slug: true, bio: true, user: { select: { name: true, email: true } } } }),
+    prisma.sellerProfile.findMany({ orderBy: { createdAt: "desc" }, skip: (current.sellers - 1) * PAGE_SIZE, take: PAGE_SIZE, select: { id: true, shopName: true, slug: true, bio: true, user: { select: { id: true, name: true, email: true } } } }),
     prisma.category.findMany({ orderBy: { name: "asc" }, skip: (current.categories - 1) * PAGE_SIZE, take: PAGE_SIZE, select: { id: true, name: true, slug: true, _count: { select: { products: true } } } }),
     prisma.order.findMany({ orderBy: { createdAt: "desc" }, skip: (current.orders - 1) * PAGE_SIZE, take: PAGE_SIZE, select: { id: true, status: true, total: true, createdAt: true, user: { select: { name: true, email: true } }, _count: { select: { items: true } } } }),
   ]);
@@ -61,14 +62,14 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   }
 
   return <><SiteNav /><main className="store-wrap dashboard-page admin-page">
-    <header className="dashboard-heading"><div><p className="store-eyebrow">CRAFTPOOL CONTROL ROOM</p><h1>Admin dashboard</h1><p>Manage members, shops, categories, and orders.</p></div><span className="admin-label">ADMIN</span></header>
-    <nav className="admin-jump-nav"><a href="#users">Users</a><a href="#sellers">Sellers</a><a href="#categories">Categories</a><a href="#orders">Orders</a></nav>
+    <header className="dashboard-heading"><div><p className="store-eyebrow">CRAFTPOOL CONTROL ROOM</p><h1>Admin dashboard</h1><p>Manage accounts, shops, support, categories, and orders.</p></div><div className="seller-dashboard-actions"><Link className="seller-secondary-button" href="/inbox">All messages</Link><Link className="seller-button" href="/admin/support">Support inbox</Link></div></header>
+    <nav className="admin-jump-nav"><a href="#users">Users</a><a href="#sellers">Sellers</a><a href="#categories">Categories</a><a href="#orders">Orders</a><a href="/admin/support">Support inbox</a></nav>
     <section className="dashboard-section" id="users"><div className="dashboard-section-heading"><div><p className="store-eyebrow">MEMBERS</p><h2>Users</h2></div><span>{userCount} accounts</span></div>
-      <div className="seller-table-wrap"><table className="seller-table admin-table"><thead><tr><th>Name</th><th>Email</th><th>Shop</th><th>Role</th><th>Manage</th></tr></thead><tbody>{users.map((user) => <tr key={user.id}><td><strong>{user.name}</strong><small>Joined {user.createdAt.toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" })}</small></td><td>{user.email}</td><td>{user.sellerProfile?.shopName ?? "—"}</td><td><span className="admin-role">{user.role.toLowerCase()}</span></td><td><div className="admin-user-manage"><UserRoleForm userId={user.id} role={user.role} /><DeleteUserForm userId={user.id} /></div></td></tr>)}</tbody></table></div>
+      <div className="seller-table-wrap"><table className="seller-table admin-table"><thead><tr><th>Name</th><th>Email</th><th>Shop</th><th>Role</th><th>Manage</th></tr></thead><tbody>{users.map((user) => <tr key={user.id}><td><strong>{user.name}</strong><small>Joined {user.createdAt.toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" })}</small></td><td>{user.email}</td><td>{user.sellerProfile?.shopName ?? "—"}</td><td><span className="admin-role">{user.role.toLowerCase()}</span></td><td><div className="admin-user-manage"><UserRoleForm userId={user.id} role={user.role} />{user.role !== "ADMIN" && <AdminMessageUserButton userId={user.id} />}<DeleteUserForm userId={user.id} /></div></td></tr>)}</tbody></table></div>
       <Pager name="usersPage" page={current.users} />
     </section>
     <section className="dashboard-section" id="sellers"><div className="dashboard-section-heading"><div><p className="store-eyebrow">MAKER SHOPS</p><h2>Sellers</h2></div><span>{sellerCount} shops</span></div>
-      <div className="admin-seller-list">{sellers.map((seller) => <article className="admin-seller-card" key={seller.id}><div className="admin-seller-heading"><div><strong>{seller.shopName}</strong><span>{seller.user.name} · {seller.user.email}</span></div><span className="admin-role">/{seller.slug}</span></div><SellerProfileForm seller={seller} /></article>)}</div>
+      <div className="admin-seller-list">{sellers.map((seller) => <article className="admin-seller-card" key={seller.id}><div className="admin-seller-heading"><div><strong>{seller.shopName}</strong><span>{seller.user.name} · {seller.user.email}</span></div><span className="admin-role">/{seller.slug}</span></div><div className="admin-seller-actions"><SellerProfileForm seller={seller} /><AdminMessageUserButton userId={seller.user.id} label="Message seller" /></div></article>)}</div>
       <Pager name="sellersPage" page={current.sellers} />
     </section>
     <section className="dashboard-section" id="categories"><div className="dashboard-section-heading"><div><p className="store-eyebrow">SHOP ORGANIZATION</p><h2>Categories</h2></div><span>{categoryCount} categories</span></div>

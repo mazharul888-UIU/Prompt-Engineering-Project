@@ -33,7 +33,7 @@ async function createConversation(userIds: string[], key: string, context: { pro
   const uniqueIds = [...new Set(userIds)].sort();
   return prisma.conversation.upsert({
     where: { key },
-    update: {},
+    update: { participants: { createMany: { data: uniqueIds.map((userId) => ({ userId, lastReadAt: new Date() })), skipDuplicates: true } } },
     create: {
       key,
       ...(context.productId ? { product: { connect: { id: context.productId } } } : {}),
@@ -84,6 +84,19 @@ export async function startSupportConversationAction(): Promise<void> {
   if (!admin) redirect("/inbox?support=unavailable");
   const pair = [session.user.id, admin.id].sort().join(":");
   const conversation = await createConversation([session.user.id, admin.id], `support:${pair}`, {});
+  redirect(`/inbox/${conversation.id}`);
+}
+
+export async function startAdminDirectConversationAction(formData: FormData): Promise<void> {
+  const session = await auth();
+  if (!session?.user?.id || session.user.role !== "ADMIN") redirect("/login");
+  if (await chatStartLimited(session.user.id)) redirect("/admin?chat=limited");
+  const parsed = z.object({ userId: idSchema }).safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success || parsed.data.userId === session.user.id) redirect("/admin");
+  const user = await prisma.user.findFirst({ where: { id: parsed.data.userId, role: { in: ["CUSTOMER", "SELLER"] } }, select: { id: true } });
+  if (!user) redirect("/admin");
+  const pair = [session.user.id, user.id].sort().join(":");
+  const conversation = await createConversation([session.user.id, user.id], `admin:${pair}`, {});
   redirect(`/inbox/${conversation.id}`);
 }
 

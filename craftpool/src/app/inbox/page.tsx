@@ -26,7 +26,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     skip: (page - 1) * PAGE_SIZE,
     take: PAGE_SIZE,
     select: { conversationId: true, lastReadAt: true, conversation: { select: {
-      id: true, updatedAt: true,
+      id: true, key: true, updatedAt: true,
       product: { select: { title: true } },
       order: { select: { id: true } },
       participants: { where: { userId: { not: session.user.id } }, select: { user: { select: { name: true, sellerProfile: { select: { shopName: true } } } } } },
@@ -45,14 +45,14 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const unreadCounts = new Map(unreadRows.map((row) => [row.conversationId, row.count]));
 
   return <><SiteNav /><main className="store-wrap inbox-page">
-    <div className="inbox-heading"><div><p className="store-eyebrow">GOOD CONVERSATIONS</p><h1>Your inbox</h1><p>Keep in touch with the makers behind your favorite finds.</p></div><form action={startSupportConversationAction}><button className="store-button">Message support</button></form></div>
+    <div className="inbox-heading"><div><p className="store-eyebrow">GOOD CONVERSATIONS</p><h1>Your inbox</h1><p>Keep in touch with the makers behind your favorite finds.</p></div>{session.user.role === "ADMIN" ? <Link className="store-button" href="/admin/support">Manage support</Link> : <form action={startSupportConversationAction}><button className="store-button">Message support</button></form>}</div>
     {parsedQuery.support === "unavailable" && <p className="inbox-support-notice">Support is not set up yet. <Link href="/setup-admin">Create the first admin account</Link> to start receiving support messages.</p>}{parsedQuery.support === "limited" && <p className="form-error">You’ve started too many conversations. Try again later.</p>}
     {!memberships.length ? <section className="inbox-empty"><span>✳</span><h2>No messages yet.</h2><p>Message a maker from a product or order page whenever you need a hand.</p><Link className="store-button" href="/products">Explore handmade finds</Link></section> : <div className="inbox-list">{memberships.map((membership) => {
       const conversation = membership.conversation;
       const other = conversation.participants[0]?.user;
       const lastMessage = conversation.messages[0];
       const unread = unreadCounts.get(membership.conversationId) ?? 0;
-      const context = conversation.product?.title ?? (conversation.order ? `Order #${conversation.order.id.slice(-8).toUpperCase()}` : "CraftPool support");
+      const context = conversation.product?.title ?? (conversation.order ? `Order #${conversation.order.id.slice(-8).toUpperCase()}` : conversation.key.startsWith("support:") ? "CraftPool support" : "Direct message");
       return <Link className="inbox-item" href={`/inbox/${conversation.id}`} key={conversation.id}>
         <span className="inbox-avatar">{(other?.sellerProfile?.shopName ?? other?.name ?? "C").slice(0, 1).toUpperCase()}</span>
         <div className="inbox-item-copy"><div><strong>{other?.sellerProfile?.shopName ?? other?.name ?? "CraftPool support"}</strong><span>{context}</span></div><p>{lastMessage ? `${lastMessage.senderId === session.user.id ? "You: " : ""}${lastMessage.body}` : "Start the conversation"}</p></div>
