@@ -73,15 +73,15 @@ export async function updateSellerProductAction(productId: string, _: ActionStat
   return { success: "Product updated." };
 }
 
-export async function archiveSellerProductAction(_: ActionState, formData: FormData): Promise<ActionState> {
+export async function setSellerProductActiveAction(_: ActionState, formData: FormData): Promise<ActionState> {
   const access = await getCurrentSeller();
   if (!access) return { error: "Seller access required." };
-  const parsed = z.object({ productId: z.cuid() }).safeParse(Object.fromEntries(formData.entries()));
-  if (!parsed.success) return { error: "Invalid product." };
-  const result = await prisma.product.updateMany({ where: { id: parsed.data.productId, sellerId: access.seller.id }, data: { isActive: false } });
+  const parsed = z.object({ productId: z.cuid(), active: z.enum(["true", "false"]) }).safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) return { error: "Invalid product update." };
+  const result = await prisma.product.updateMany({ where: { id: parsed.data.productId, sellerId: access.seller.id }, data: { isActive: parsed.data.active === "true" } });
   if (!result.count) return { error: "Product not found." };
   revalidatePath("/seller"); revalidatePath("/products");
-  return { success: "Product archived." };
+  return { success: parsed.data.active === "true" ? "Product is back in your shop." : "Product removed from your shop." };
 }
 
 export async function updateSellerFulfillmentAction(_: ActionState, formData: FormData): Promise<ActionState> {

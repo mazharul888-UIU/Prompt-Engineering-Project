@@ -5,7 +5,9 @@ import { auth } from "@/../auth";
 import { getCurrentSeller } from "@/lib/seller";
 import { prisma } from "@/lib/prisma";
 import { ProductEditor } from "@/components/seller/product-editor";
-import { ArchiveProductButton, FulfillmentButton } from "@/components/seller/seller-actions";
+import { SellerProductList } from "@/components/seller/product-list";
+import { FulfillmentButton } from "@/components/seller/seller-actions";
+import { startOrderConversationAction } from "@/app/actions/chat";
 import { SiteNav } from "@/components/store/site-nav";
 import { SiteFooter } from "@/components/store/site-footer";
 
@@ -47,7 +49,7 @@ export default async function SellerDashboard({ searchParams }: { searchParams: 
     orderBy: { createdAt: "desc" },
     skip: (orderPage - 1) * PAGE_SIZE,
     take: PAGE_SIZE,
-    select: { id: true, status: true, createdAt: true, address: { select: { recipient: true, city: true, country: true } }, items: { where: { product: { sellerId } }, select: { id: true, quantity: true, unitPrice: true, status: true, product: { select: { title: true, slug: true } } } } },
+    select: { id: true, status: true, createdAt: true, address: { select: { recipient: true, city: true, country: true } }, items: { where: { product: { sellerId } }, select: { id: true, quantity: true, unitPrice: true, status: true, product: { select: { id: true, title: true, slug: true } } } } },
   })]);
   const revenue = Number(sales[0]?.revenue ?? 0);
   const soldUnits = Number(sales[0]?.units ?? 0);
@@ -62,19 +64,17 @@ export default async function SellerDashboard({ searchParams }: { searchParams: 
   }
 
   return <><SiteNav /><main className="store-wrap dashboard-page">
-    <header className="dashboard-heading"><div><p className="store-eyebrow">MAKER STUDIO</p><h1>Welcome, {access.seller.shopName}</h1><p>Manage your shop, orders, and earnings.</p></div><div className="seller-dashboard-actions"><Link className="seller-secondary-button" href="/seller/group-deals">Group deals</Link><Link className="seller-button" href="#new-product">Add a product <span>+</span></Link></div></header>
+    <header className="dashboard-heading"><div><p className="store-eyebrow">MAKER STUDIO</p><h1>Welcome, {access.seller.shopName}</h1><p>Manage your shop, orders, messages, and earnings.</p></div><div className="seller-dashboard-actions"><Link className="seller-secondary-button" href="/inbox">Messages</Link><Link className="seller-secondary-button" href="/seller/group-deals">Group deals</Link><Link className="seller-button" href="#new-product">Add a product <span>+</span></Link></div></header>
     <section className="seller-stats"><article><span>SALES</span><strong>${revenue.toFixed(2)}</strong><small>Paid orders and fulfilled sales</small></article><article><span>ITEMS SOLD</span><strong>{soldUnits}</strong><small>Across {soldOrders} orders</small></article><article><span>PRODUCTS</span><strong>{productCount}</strong><small>Active and archived listings</small></article></section>
     <section className="dashboard-section" id="products"><div className="dashboard-section-heading"><div><p className="store-eyebrow">YOUR CRAFT</p><h2>Products</h2></div><span>{productCount} listings</span></div>
-      {!products.length ? <p className="dashboard-empty">Your shop is ready for its first handmade find.</p> : <div className="seller-table-wrap"><table className="seller-table"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Manage</th></tr></thead><tbody>{products.map((product) => <tr key={product.id}>
-        <td><strong>{product.title}</strong><small>{product.slug}</small></td><td>{product.category.name}</td><td>${Number(product.price).toFixed(2)}</td><td>{product.stock}</td><td><span className={`order-status ${product.isActive ? "status-paid" : "status-cancelled"}`}>{product.isActive ? "active" : "archived"}</span></td><td><details className="seller-edit-details"><summary>Edit</summary><ProductEditor categories={categories} product={{ id: product.id, title: product.title, description: product.description, price: Number(product.price), stock: product.stock, categoryId: product.categoryId, images: product.images }} />{product.isActive && <ArchiveProductButton productId={product.id} />}</details></td>
-      </tr>)}</tbody></table></div>}
+      <SellerProductList categories={categories} products={products.map((product) => ({ ...product, price: Number(product.price) }))} />
       {productPages > 1 && <nav className="pagination">{productPage > 1 ? <Link href={paginationHref("productsPage", productPage - 1)}>← Previous</Link> : <span className="disabled-page">← Previous</span>}<span>{productPage} / {productPages}</span>{productPage < productPages ? <Link href={paginationHref("productsPage", productPage + 1)}>Next →</Link> : <span className="disabled-page">Next →</span>}</nav>}
       <div className="new-product-panel" id="new-product"><p className="store-eyebrow">ADD SOMETHING LOVELY</p><h3>New product</h3><ProductEditor categories={categories} /></div>
     </section>
     <section className="dashboard-section" id="orders"><div className="dashboard-section-heading"><div><p className="store-eyebrow">CUSTOMER PURCHASES</p><h2>Orders</h2></div><span>{orderPageCount} orders</span></div>
       {!orders.length ? <p className="dashboard-empty">Your customer orders will appear here.</p> : <div className="seller-order-list">{orders.map((order) => <article className="seller-order-card" key={order.id}><header><div><span className="order-label">ORDER</span><strong> #{order.id.slice(-8).toUpperCase()}</strong><time>{order.createdAt.toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" })}</time></div><span className={`order-status status-${order.status.toLowerCase()}`}>{order.status.toLowerCase()}</span></header>
         <div className="seller-order-address">Ship to {order.address?.recipient ?? "Customer"}{order.address ? ` · ${order.address.city}, ${order.address.country}` : ""}</div>
-        {order.items.map((item) => <div className="seller-order-item" key={item.id}><Link href={`/products/${item.product.slug}`}>{item.product.title}</Link><span>Qty {item.quantity} · ${Number(item.unitPrice).toFixed(2)}</span>{item.status === "PAID" ? <FulfillmentButton orderItemId={item.id} status={item.status} nextStatus="SHIPPED" /> : item.status === "SHIPPED" ? <FulfillmentButton orderItemId={item.id} status={item.status} nextStatus="DELIVERED" /> : <span className={`order-status status-${item.status.toLowerCase()}`}>{item.status.toLowerCase()}</span>}</div>)}
+        {order.items.map((item) => <div className="seller-order-item" key={item.id}><Link href={`/products/${item.product.slug}`}>{item.product.title}</Link><span>Qty {item.quantity} · ${Number(item.unitPrice).toFixed(2)}</span><form action={startOrderConversationAction} className="message-buyer-form"><input type="hidden" name="orderId" value={order.id} /><input type="hidden" name="productId" value={item.product.id} /><button type="submit">Message buyer</button></form>{item.status === "PAID" ? <FulfillmentButton orderItemId={item.id} status={item.status} nextStatus="SHIPPED" /> : item.status === "SHIPPED" ? <FulfillmentButton orderItemId={item.id} status={item.status} nextStatus="DELIVERED" /> : <span className={`order-status status-${item.status.toLowerCase()}`}>{item.status.toLowerCase()}</span>}</div>)}
       </article>)}</div>}
       {orderPages > 1 && <nav className="pagination">{orderPage > 1 ? <Link href={paginationHref("ordersPage", orderPage - 1)}>← Previous</Link> : <span className="disabled-page">← Previous</span>}<span>{orderPage} / {orderPages}</span>{orderPage < orderPages ? <Link href={paginationHref("ordersPage", orderPage + 1)}>Next →</Link> : <span className="disabled-page">Next →</span>}</nav>}
     </section>
