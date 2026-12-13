@@ -4,11 +4,57 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/../auth";
 import { prisma } from "@/lib/prisma";
+import { productSchema } from "@/lib/product-input";
 import type { ActionState } from "./auth";
 
 async function isAdmin() {
   const session = await auth();
   return session?.user?.role === "ADMIN" ? session : null;
+}
+
+const adminProductSchema = productSchema.extend({ sellerId: z.cuid() });
+
+export async function createAdminProductAction(_: ActionState, formData: FormData): Promise<ActionState> {
+  if (!(await isAdmin())) return { error: "Admin access required." };
+  const parsed = adminProductSchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the product details." };
+  const { sellerId, categoryId, ...data } = parsed.data;
+  const [seller, category] = await Promise.all([
+    prisma.sellerProfile.findFirst({ where: { id: sellerId, user: { role: "SELLER" } }, select: { id: true } }),
+    prisma.category.findUnique({ where: { id: categoryId }, select: { id: true } }),
+  ]);
+  if (!seller || !category) return { error: "Choose an active seller and category." };
+  const slug = `${data.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${crypto.randomUUID().slice(0, 8)}`;
+  await prisma.product.create({ data: { ...data, sellerId, categoryId, slug } });
+  revalidatePath("/admin"); revalidatePath("/seller"); revalidatePath("/products");
+  return { success: "Product added." };
+}
+
+export async function updateAdminProductAction(productId: string, _: ActionState, formData: FormData): Promise<ActionState> {
+  if (!(await isAdmin())) return { error: "Admin access required." };
+  const id = z.cuid().safeParse(productId);
+  const parsed = adminProductSchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!id.success || !parsed.success) return { error: parsed.success ? "Invalid product." : parsed.error.issues[0]?.message ?? "Check the product details." };
+  const { sellerId, categoryId, ...data } = parsed.data;
+  const [seller, category] = await Promise.all([
+    prisma.sellerProfile.findFirst({ where: { id: sellerId, user: { role: "SELLER" } }, select: { id: true } }),
+    prisma.category.findUnique({ where: { id: categoryId }, select: { id: true } }),
+  ]);
+  if (!seller || !category) return { error: "Choose an active seller and category." };
+  const updated = await prisma.product.updateMany({ where: { id: id.data }, data: { ...data, sellerId, categoryId } });
+  if (!updated.count) return { error: "Product not found." };
+  revalidatePath("/admin"); revalidatePath("/seller"); revalidatePath("/products");
+  return { success: "Product updated." };
+}
+
+export async function setAdminProductActiveAction(_: ActionState, formData: FormData): Promise<ActionState> {
+  if (!(await isAdmin())) return { error: "Admin access required." };
+  const parsed = z.object({ productId: z.cuid(), active: z.enum(["true", "false"]) }).safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) return { error: "Invalid product update." };
+  const updated = await prisma.product.updateMany({ where: { id: parsed.data.productId }, data: { isActive: parsed.data.active === "true" } });
+  if (!updated.count) return { error: "Product not found." };
+  revalidatePath("/admin"); revalidatePath("/seller"); revalidatePath("/products");
+  return { success: parsed.data.active === "true" ? "Product restored." : "Product removed from the shop." };
 }
 
 export async function updateUserRoleAction(_: ActionState, formData: FormData): Promise<ActionState> {

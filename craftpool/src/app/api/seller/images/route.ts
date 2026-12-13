@@ -15,11 +15,11 @@ const imageSchema = z.custom<File>((value) => value instanceof File)
 
 export async function POST(request: NextRequest) {
   const session = await auth();
-  if (!session?.user?.id || session.user.role !== "SELLER") return NextResponse.json({ error: "Seller access required." }, { status: 403 });
+  if (!session?.user?.id || !["SELLER", "ADMIN"].includes(session.user.role)) return NextResponse.json({ error: "Seller or admin access required." }, { status: 403 });
   const limit = await consumeRateLimit("seller-upload-user", session.user.id);
   if (!limit.success) return NextResponse.json({ error: "Upload limit reached. Try again shortly." }, { status: 429, headers: { "Retry-After": String(retryAfterSeconds(limit)) } });
-  const seller = await prisma.sellerProfile.findUnique({ where: { userId: session.user.id }, select: { id: true } });
-  if (!seller) return NextResponse.json({ error: "Seller profile not found." }, { status: 403 });
+  const seller = session.user.role === "SELLER" ? await prisma.sellerProfile.findUnique({ where: { userId: session.user.id }, select: { id: true } }) : null;
+  if (session.user.role === "SELLER" && !seller) return NextResponse.json({ error: "Seller profile not found." }, { status: 403 });
   const contentLength = Number(request.headers.get("content-length") ?? 0);
   if (contentLength > MAX_SIZE + 32_000) return NextResponse.json({ error: "Images must be smaller than 4 MB." }, { status: 413 });
 
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
   const file = parsed.data;
   const extension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" } as const)[file.type as "image/jpeg" | "image/png" | "image/webp" | "image/avif"];
   try {
-    const blob = await put(`sellers/${seller.id}/${crypto.randomUUID()}.${extension}`, file, { access: "public", contentType: file.type, addRandomSuffix: false });
+    const blob = await put(`${seller ? `sellers/${seller.id}` : `admins/${session.user.id}`}/${crypto.randomUUID()}.${extension}`, file, { access: "public", contentType: file.type, addRandomSuffix: false });
     return NextResponse.json({ url: blob.url });
   } catch {
     return NextResponse.json({ error: "Image upload failed. Try again." }, { status: 502 });

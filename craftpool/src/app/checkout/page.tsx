@@ -38,7 +38,7 @@ export default async function CheckoutPage({ searchParams }: Props) {
     {validatedQuery.cancelled && <p className="checkout-notice">Payment wasn’t completed. Your cart is still here when you’re ready.</p>}
     <div className="checkout-layout"><CheckoutForm address={address} total={subtotal} disabled={hasStockIssue} />
       <aside className="checkout-summary"><p className="store-eyebrow">YOUR ORDER</p><h2>Order summary</h2><div className="checkout-summary-items">{items.map((item) => <div className="checkout-summary-item" key={item.productId}><div><strong>{item.product.title}</strong><span>Qty {item.quantity} · ${Number(item.product.price).toFixed(2)} each</span></div><b>${(Number(item.product.price) * item.quantity).toFixed(2)}</b></div>)}</div>
-        <div className="checkout-total"><span>Subtotal</span><strong>${subtotal.toFixed(2)}</strong></div><p className="checkout-total-note">Shipping and taxes are calculated by the seller and shown before payment.</p>
+        <div className="checkout-total"><span>Total</span><strong>${subtotal.toFixed(2)}</strong></div><p className="checkout-total-note">This is the amount charged at payment.</p>
         {hasStockIssue && <p className="form-error">One or more items no longer have enough stock. <Link href="/cart">Update your cart</Link>.</p>}
       </aside>
     </div>

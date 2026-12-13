@@ -38,16 +38,22 @@ export function ChatWindow({ conversationId, currentUserId, initialMessages }: {
     const optimisticId = `optimistic-${crypto.randomUUID()}`;
     const optimistic: ChatMessage = { id: optimisticId, conversationId, senderId: currentUserId, body: text, createdAt: new Date().toISOString(), sender: { name: "You", avatarUrl: null } };
     setMessages((current) => [...current, optimistic]);
-    const result = await sendMessageAction(conversationId, text);
-    if (result.error || !result.message) {
+    try {
+      const result = await sendMessageAction(conversationId, text);
+      if (result.error || !result.message) {
+        setMessages((current) => current.filter((message) => message.id !== optimisticId));
+        setError(result.error ?? "Message could not be sent."); setBody(text);
+      } else {
+        setMessages((current) => current.some((message) => message.id === result.message.id)
+          ? current.filter((message) => message.id !== optimisticId)
+          : current.map((message) => message.id === optimisticId ? result.message! : message));
+      }
+    } catch {
       setMessages((current) => current.filter((message) => message.id !== optimisticId));
-      setError(result.error ?? "Message could not be sent."); setBody(text);
-    } else {
-      setMessages((current) => current.some((message) => message.id === result.message.id)
-        ? current.filter((message) => message.id !== optimisticId)
-        : current.map((message) => message.id === optimisticId ? result.message! : message));
+      setError("Message could not be sent. Please try again."); setBody(text);
+    } finally {
+      setPending(false);
     }
-    setPending(false);
   }
 
   return <section className="chat-window" aria-label="Conversation messages">

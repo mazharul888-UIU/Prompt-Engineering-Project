@@ -69,7 +69,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
       <Pager name="usersPage" page={current.users} />
     </section>
     <section className="dashboard-section" id="sellers"><div className="dashboard-section-heading"><div><p className="store-eyebrow">MAKER SHOPS</p><h2>Sellers</h2></div><span>{sellerCount} shops</span></div>
-      <div className="admin-seller-list">{sellers.map((seller) => <article className="admin-seller-card" key={seller.id}><div className="admin-seller-heading"><div><strong>{seller.shopName}</strong><span>{seller.user.name} · {seller.user.email}</span></div><span className="admin-role">/{seller.slug}</span></div><div className="admin-seller-actions"><SellerProfileForm seller={seller} /><AdminMessageUserButton userId={seller.user.id} label="Message seller" /></div></article>)}</div>
+      <div className="admin-seller-list">{sellers.map((seller) => <article className="admin-seller-card" key={seller.id}><div className="admin-seller-heading"><div><strong>{seller.shopName}</strong><span>{seller.user.name} · {seller.user.email}</span></div><span className="admin-role">/{seller.slug}</span></div><div className="admin-seller-actions"><SellerProfileForm seller={seller} /><Link className="seller-secondary-button" href={`/admin/sellers/${seller.id}/products`}>Manage products</Link><AdminMessageUserButton userId={seller.user.id} label="Message seller" /></div></article>)}</div>
       <Pager name="sellersPage" page={current.sellers} />
     </section>
     <section className="dashboard-section" id="categories"><div className="dashboard-section-heading"><div><p className="store-eyebrow">SHOP ORGANIZATION</p><h2>Categories</h2></div><span>{categoryCount} categories</span></div>
