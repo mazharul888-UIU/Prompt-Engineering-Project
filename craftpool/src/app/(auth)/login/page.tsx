@@ -2,7 +2,8 @@ import Link from "next/link";
 import { LoginForm } from "@/components/auth/login-form";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ callbackUrl?: string }> }) {
-  const { callbackUrl } = await searchParams;
+  const raw = await searchParams;
+  const callbackUrl = typeof raw.callbackUrl === "string" ? raw.callbackUrl.slice(0, 500) : undefined;
   return (
     <main className="auth-shell">
       <Link className="auth-brand" href="/">craftpool<span>.</span></Link>

@@ -16,6 +16,7 @@ const policies = {
   "chat-api-ip": [60, "1 m"],
   "chat-api-user": [60, "1 m"],
   "seller-upload-user": [20, "1 m"],
+  "avatar-upload-user": [6, "1 h"],
 } as const;
 
 export type RateLimitScope = keyof typeof policies;

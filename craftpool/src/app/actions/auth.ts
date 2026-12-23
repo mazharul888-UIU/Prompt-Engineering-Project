@@ -23,11 +23,16 @@ const registerSchema = z.object({
   name: z.string().trim().min(2).max(80),
   email: z.email().transform((value) => value.toLowerCase().trim()),
   password: z.string().min(8).max(128),
+  confirmPassword: z.string().min(8).max(128),
   role: z.enum([Role.CUSTOMER, Role.SELLER]),
   shopName: z.string().trim().max(80).optional(),
+  callbackUrl: z.string().max(500).optional(),
 }).refine((data) => data.role !== Role.SELLER || Boolean(data.shopName && data.shopName.length >= 2), {
   path: ["shopName"],
   message: "Shop name must be at least 2 characters.",
+}).refine((data) => data.password === data.confirmPassword, {
+  path: ["confirmPassword"],
+  message: "Passwords do not match.",
 });
 
 const bootstrapAdminSchema = z.object({
@@ -65,15 +70,19 @@ function formValues(formData: FormData) {
   return Object.fromEntries(formData.entries());
 }
 
+function localPath(value?: string) {
+  const path = value?.trim();
+  return path?.startsWith("/") && !path.startsWith("//") && !path.includes("\\") ? path : null;
+}
+
 export async function loginAction(_: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = loginSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "Enter a valid email and password." };
 
-  const requested = parsed.data.callbackUrl?.trim();
-  const requestedIsSafe = Boolean(requested && requested.startsWith("/") && !requested.startsWith("//"));
+  const requested = localPath(parsed.data.callbackUrl);
   const account = await prisma.user.findUnique({ where: { email: parsed.data.email }, select: { role: true } });
   const portalUrl = account?.role === Role.ADMIN ? "/admin" : account?.role === Role.SELLER ? "/seller" : "/account";
-  const callbackUrl = requestedIsSafe && requested !== "/account" ? requested! : portalUrl;
+  const callbackUrl = requested && requested !== "/account" ? requested : portalUrl;
   try {
     await signIn("credentials", { ...parsed.data, redirectTo: callbackUrl });
   } catch (error) {
@@ -108,7 +117,9 @@ export async function registerAction(_: ActionState, formData: FormData): Promis
     return { error: "Could not create your account. Please try again." };
   }
 
-  const portalPath = role === Role.SELLER ? "/seller" : "/account";
+  const requested = localPath(parsed.data.callbackUrl);
+  const customerReturn = requested && !/^\/(admin|seller)(\/|$)/.test(requested) ? requested : null;
+  const portalPath = role === Role.SELLER ? "/seller" : customerReturn ?? "/account";
   try {
     await signIn("credentials", { email: user.email, password, redirectTo: portalPath });
   } catch (error) {

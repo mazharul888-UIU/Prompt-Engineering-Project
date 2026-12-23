@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentSeller } from "@/lib/seller";
@@ -21,7 +22,7 @@ export async function createSellerProductAction(_: ActionState, formData: FormDa
   const slug = `${parsed.data.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${crypto.randomUUID().slice(0, 8)}`;
   await prisma.product.create({ data: { ...parsed.data, slug, sellerId: access.seller.id } });
   revalidatePath("/seller"); revalidatePath("/products");
-  return { success: "Product added." };
+  redirect("/seller#products");
 }
 
 export async function createInitialSellerCategoryAction(_: ActionState, formData: FormData): Promise<ActionState> {
@@ -39,8 +40,8 @@ export async function createInitialSellerCategoryAction(_: ActionState, formData
   } catch {
     return { error: "A category is already available, or this name is already used. Refresh and choose it from the list." };
   }
-  revalidatePath("/seller"); revalidatePath("/products");
-  return { success: "Category created. You can now add your product." };
+  revalidatePath("/seller"); revalidatePath("/seller/products/new"); revalidatePath("/products");
+  redirect("/seller/products/new");
 }
 
 export async function updateSellerProductAction(productId: string, _: ActionState, formData: FormData): Promise<ActionState> {
@@ -51,10 +52,24 @@ export async function updateSellerProductAction(productId: string, _: ActionStat
   if (!validId.success || !parsed.success) return { error: parsed.success ? "Invalid product." : parsed.error.issues[0]?.message ?? "Check the product details." };
   const category = await prisma.category.findUnique({ where: { id: parsed.data.categoryId }, select: { id: true } });
   if (!category) return { error: "Choose an existing category." };
-  const result = await prisma.product.updateMany({ where: { id: validId.data, sellerId: access.seller.id }, data: { ...parsed.data, isActive: true } });
+  const result = await prisma.product.updateMany({ where: { id: validId.data, sellerId: access.seller.id }, data: parsed.data });
   if (!result.count) return { error: "Product not found." };
-  revalidatePath("/seller"); revalidatePath("/products");
+  revalidatePath("/seller"); revalidatePath(`/seller/products/${validId.data}/edit`); revalidatePath("/products");
   return { success: "Product updated." };
+}
+
+export async function updateSellerStockAction(_: ActionState, formData: FormData): Promise<ActionState> {
+  const access = await getCurrentSeller();
+  if (!access) return { error: "Seller access required." };
+  const parsed = z.object({
+    productId: z.cuid(),
+    stock: z.string().trim().regex(/^\d{1,6}$/).transform(Number).pipe(z.number().int().min(0).max(999999)),
+  }).safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) return { error: "Enter a whole number from 0 to 999,999." };
+  const updated = await prisma.product.updateMany({ where: { id: parsed.data.productId, sellerId: access.seller.id }, data: { stock: parsed.data.stock } });
+  if (!updated.count) return { error: "Product not found." };
+  revalidatePath("/seller"); revalidatePath("/products");
+  return { success: "Stock updated." };
 }
 
 export async function setSellerProductActiveAction(_: ActionState, formData: FormData): Promise<ActionState> {

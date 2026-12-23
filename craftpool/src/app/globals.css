@@ -7,6 +7,8 @@
 @import "./chat.css";
 @import "./group-deals.css";
 @import "./route-states.css";
+@import "./account-auth.css";
+@import "./home.css";
 
 @custom-variant dark (&:is(.dark *));
 
