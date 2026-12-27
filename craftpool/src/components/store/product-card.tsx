@@ -22,6 +22,6 @@ export function ProductCard({ product, showAction = false }: { product: ProductC
 }
 
 export function ProductGrid({ products, showAction = false }: { products: ProductCardData[]; showAction?: boolean }) {
-  if (products.length === 0) return <div className="empty-results"><span>✳</span><h2>No little treasures found.</h2><p>Try widening your filters or search for something else.</p><Link href="/products" className="store-button">Clear filters</Link></div>;
+  if (products.length === 0) return <div className="empty-results"><h2>No little treasures found.</h2><p>Try widening your filters or search for something else.</p><Link href="/products" className="store-button">Clear filters</Link></div>;
   return <div className="catalog-grid">{products.map((product) => <ProductCard key={product.slug} product={product} showAction={showAction} />)}</div>;
 }

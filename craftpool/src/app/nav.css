@@ -1,0 +1,179 @@
+.craft-nav {
+  position: relative;
+  z-index: 30;
+  border-bottom: 1px solid #e9dccb;
+  background: linear-gradient(105deg, #fffdf8 0%, #fff9ef 52%, #f8f6ed 100%);
+  box-shadow: 0 3px 18px #3c33220a;
+}
+
+.craft-nav::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, #3f634b, #c77c51 51%, #e4b763);
+  content: "";
+}
+
+.craft-nav-inner {
+  width: min(1320px, calc(100% - 40px));
+  min-height: 82px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: auto auto minmax(180px, 1fr) auto;
+  align-items: center;
+  gap: clamp(12px, 1.6vw, 24px);
+}
+
+.craft-nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+  color: #263b2c;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -.06em;
+  white-space: nowrap;
+}
+
+.craft-nav-brand-mark {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #355740;
+  color: #fffdf8;
+  font: italic 23px Georgia, serif;
+  letter-spacing: 0;
+  transform: rotate(-5deg);
+}
+
+.craft-nav-brand-dot { color: #d07f51; }
+
+.craft-nav-links,
+.craft-nav-actions,
+.craft-nav-account-desktop { display: flex; align-items: center; }
+
+.craft-nav-links { gap: 5px; }
+
+.craft-nav-links a {
+  padding: 10px 11px;
+  border-radius: 999px;
+  color: #385345;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: background .2s, color .2s, transform .2s;
+}
+
+.craft-nav-links a:nth-child(2) { color: #925737; }
+.craft-nav-links a:nth-child(3) { color: #526d77; }
+.craft-nav-links a:hover { background: #e7efe5; color: #24462e; transform: translateY(-1px); }
+.craft-nav-links a:nth-child(2):hover { background: #f9e9dc; color: #7e462c; }
+.craft-nav-links a:nth-child(3):hover { background: #e7eff0; color: #365760; }
+
+.craft-nav-search {
+  min-width: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  border: 1px solid #dfd5c5;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 8px #57453608;
+}
+
+.craft-nav-search:focus-within { border-color: #af7654; box-shadow: 0 0 0 3px #d69d7433; }
+.craft-nav-search input { min-width: 0; width: 100%; padding: 0 17px; border: 0; outline: 0; background: transparent; color: #28392e; font: inherit; font-size: 12px; }
+.craft-nav-search input::placeholder { color: #888a7d; }
+.craft-nav-search button { width: 37px; height: 37px; flex: none; margin-right: 3px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #f5e2d2; color: #865138; cursor: pointer; }
+.craft-nav-search button:hover { background: #ecd1bb; }
+
+.craft-nav-actions { justify-content: flex-end; gap: 7px; white-space: nowrap; }
+.craft-nav-account-desktop { gap: 4px; }
+.craft-nav-account-desktop form,
+.craft-nav-account-menu form { margin: 0; }
+
+.craft-nav-account-desktop a,
+.craft-nav-account-desktop button,
+.craft-nav .inbox-nav-link,
+.craft-nav .cart-trigger {
+  min-height: 37px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #405348;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.craft-nav-account-desktop a:hover,
+.craft-nav-account-desktop button:hover { background: #edf1e8; color: #274633; }
+.craft-nav-account-desktop [aria-current="page"] { background: #e7eee2; color: #285236; }
+.craft-nav-account-desktop .craft-nav-join { padding-inline: 15px; background: #bd7049; color: #fff; }
+.craft-nav-account-desktop .craft-nav-join:hover { background: #a75d3a; color: #fff; }
+.craft-nav .inbox-nav-link { background: #f8eadf; color: #834c35; }
+.craft-nav .inbox-nav-link:hover { background: #f1dac8; color: #663b29; }
+.craft-nav .inbox-unread { min-width: 18px; height: 18px; background: #a9503c; font-size: 10px; }
+.craft-nav .cart-trigger { padding-inline: 11px; background: #355740; color: #fff; }
+.craft-nav .cart-trigger:hover { background: #284732; }
+.craft-nav .cart-trigger b { min-width: 19px; height: 19px; background: #f1dfb3; color: #364b33; font-size: 10px; }
+.craft-nav-account-mobile { display: none; }
+.craft-nav-account-placeholder { width: 204px; height: 37px; display: inline-block; border-radius: 999px; background: #f1eee5; }
+
+.craft-nav :is(a, button, summary):focus-visible { outline: 3px solid #c47c50; outline-offset: 3px; }
+
+@media (max-width: 1180px) {
+  .craft-nav-inner { grid-template-columns: auto minmax(180px, 1fr) auto; grid-template-areas: "brand search actions" "links links links"; gap: 5px 16px; padding-block: 13px 9px; }
+  .craft-nav-brand { grid-area: brand; }
+  .craft-nav-links { grid-area: links; justify-content: center; }
+  .craft-nav-search { grid-area: search; }
+  .craft-nav-actions { grid-area: actions; }
+}
+
+@media (max-width: 900px) {
+  .craft-nav-inner { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand actions" "search search" "links links"; gap: 9px 8px; padding-block: 13px 10px; }
+  .craft-nav-actions { gap: 6px; }
+  .craft-nav-account-desktop { display: none; }
+  .craft-nav-account-mobile { position: relative; display: block; }
+  .craft-nav-account-mobile summary { height: 39px; padding: 0 10px; display: flex; align-items: center; gap: 5px; border: 1px solid #dbe6d8; border-radius: 999px; background: #edf3e9; color: #35543f; font-size: 11px; font-weight: 650; cursor: pointer; list-style: none; }
+  .craft-nav-account-mobile summary::-webkit-details-marker { display: none; }
+  .craft-nav-account-mobile[open] summary { background: #dcebd9; }
+  .craft-nav-account-menu { position: absolute; z-index: 40; top: calc(100% + 8px); right: 0; min-width: 180px; padding: 7px; display: grid; gap: 2px; border: 1px solid #e5d9c9; border-radius: 12px; background: #fffdf9; box-shadow: 0 16px 35px #2835232a; }
+  .craft-nav-account-menu a,
+  .craft-nav-account-menu button { width: 100%; min-height: 39px; padding: 0 11px; display: flex; align-items: center; border: 0; border-radius: 7px; background: transparent; color: #354b3a; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+  .craft-nav-account-menu a:hover,
+  .craft-nav-account-menu button:hover { background: #edf3e9; }
+  .craft-nav-account-placeholder { width: 40px; height: 39px; }
+  .craft-nav .inbox-nav-link,
+  .craft-nav .cart-trigger { min-height: 39px; }
+  .craft-nav-links { justify-content: center; overflow-x: auto; }
+  .craft-nav-links a { padding: 7px 12px; font-size: 11px; }
+}
+
+@media (max-width: 520px) {
+  .craft-nav-inner { width: calc(100% - 24px); }
+  .craft-nav-brand { gap: 6px; font-size: 21px; }
+  .craft-nav-brand-mark { width: 27px; height: 27px; font-size: 20px; }
+  .craft-nav-account-mobile summary { width: 39px; padding: 0; justify-content: center; }
+  .craft-nav-account-label,
+  .craft-nav-account-mobile summary svg:last-child { display: none; }
+  .craft-nav .inbox-nav-link,
+  .craft-nav .cart-trigger { width: 39px; padding: 0; }
+  .craft-nav .cart-trigger { position: relative; }
+  .craft-nav .cart-trigger b { position: absolute; top: -5px; right: -5px; border: 1px solid #fffdf9; }
+  .craft-nav .inbox-unread { position: absolute; top: -5px; right: -5px; border: 1px solid #fffdf9; }
+  .craft-nav .inbox-nav-link { position: relative; }
+  .craft-nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .craft-nav-links { justify-content: space-between; gap: 2px; }
+  .craft-nav-links a { padding-inline: 9px; }
+}

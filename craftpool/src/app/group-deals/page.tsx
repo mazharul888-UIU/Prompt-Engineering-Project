@@ -36,7 +36,7 @@ export default async function GroupDealsPage({ searchParams }: { searchParams: P
 
   return <><SiteNav /><main className="store-wrap group-deals-page">
     <header className="group-deals-heading"><p className="store-eyebrow">A LITTLE MORE, TOGETHER</p><h1>Group <em>deals</em></h1><p>Join a group of makers’ fans. The more people join before the deadline, the lower everyone’s price.</p>{session?.user?.role === "SELLER" && <Link className="store-button" href="/seller/group-deals">Create a deal</Link>}</header>
-    {!deals.length ? <section className="inbox-empty"><span>✳</span><h2>No group deals are open yet.</h2><p>Check back soon to save together on handcrafted finds.</p><Link className="store-button" href="/products">Shop all finds</Link></section> : <div className="group-deal-grid">{deals.map((deal) => {
+    {!deals.length ? <section className="inbox-empty"><h2>No group deals are open yet.</h2><p>Check back soon to save together on handcrafted finds.</p><Link className="store-button" href="/products">Shop all finds</Link></section> : <div className="group-deal-grid">{deals.map((deal) => {
       const membership = deal.members[0];
       return <DealCard key={deal.id} deal={{
         id: deal.id, status: deal.status, deadline: deal.deadline.toISOString(), tiers: readGroupDealTiers(deal.tiers), participantCount: deal._count.members,

@@ -9,7 +9,7 @@ export function CartPageClient() {
   const { items, subtotal, ready, authenticated, setQuantity, removeItem } = useCart();
   const [error, setError] = useState("");
   if (!ready) return <div className="cart-page-loading" aria-busy="true"><div className="skeleton-line skeleton-title"/><div className="skeleton-image cart-page-skeleton"/></div>;
-  if (!items.length) return <div className="cart-empty"><span>✳</span><h2>Your bag is taking a little breather.</h2><p>Browse the little things made with lots of care.</p><Link className="store-button" href="/products">Find something lovely</Link></div>;
+  if (!items.length) return <div className="cart-empty"><h2>Your bag is taking a little breather.</h2><p>Browse the little things made with lots of care.</p><Link className="store-button" href="/products">Find something lovely</Link></div>;
 
   return <div className="cart-page-layout"><section className="cart-page-items" aria-label="Items in your cart">
     {items.map((item) => <article className="cart-page-line" key={item.productId}>

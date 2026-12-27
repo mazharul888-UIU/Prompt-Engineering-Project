@@ -35,7 +35,7 @@
 .order-list-card>div:nth-child(2) { display: grid; justify-items: start; gap: 6px; color: #77786e; font-size: 9px; }
 .order-status { padding: 5px 8px; border-radius: 20px; background: #f0efe9; color: #64645c; font-size: 9px; text-transform: capitalize; }.status-paid,.status-delivered,.status-shipped { background: #e9eee5; color: #48613f; }.status-cancelled { background: #fae9e6; color: #a43b30; }
 .order-list-total { text-align: right; font-size: 12px; }.order-open { color: #58664e; font-size: 9px; text-align: right; }
-.orders-empty { min-height: 250px; display: grid; justify-items: center; align-content: center; gap: 9px; text-align: center; }.orders-empty>span { color: #c78c68; font-size: 26px; }.orders-empty h2 { margin: 0; font-family: Georgia,serif; font-size: 22px; font-weight: 500; }.orders-empty p { margin: 0 0 8px; color: #77786e; font-size: 11px; }
+.orders-empty { min-height: 250px; display: grid; justify-items: center; align-content: center; gap: 9px; text-align: center; }.orders-empty h2 { margin: 0; font-family: Georgia,serif; font-size: 22px; font-weight: 500; }.orders-empty p { margin: 0 0 8px; color: #77786e; font-size: 11px; }
 .order-placed { margin: -15px 0 24px; color: #77786e; font-size: 11px; }
 .timeline-panel,.order-items-panel,.order-address-panel { padding: 21px; border: 1px solid #e6e4db; border-radius: 5px; background: #fff; }
 .timeline-panel h2,.order-items-panel h2,.order-address-panel h2 { margin: 6px 0 18px; font-family: Georgia,serif; font-size: 20px; font-weight: 500; }

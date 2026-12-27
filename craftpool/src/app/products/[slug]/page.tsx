@@ -43,7 +43,7 @@ export default async function ProductDetailPage({ params }: Props) {
         <p className="detail-description">{product.description}</p>
         <AddToCartButton productId={product.id} slug={product.slug} stock={product.stock} />
         <form action={startProductConversationAction} className="message-seller-form"><input type="hidden" name="productId" value={product.id} /><button className="store-button store-button-secondary">Message seller</button></form>
-        <div className="maker-note"><span>✳</span><div><strong>A little good for independent makers</strong><p>Every purchase supports a small creative business.</p></div></div>
+        <div className="maker-note"><div><strong>A little good for independent makers</strong><p>Every purchase supports a small creative business.</p></div></div>
       </section>
     </div>
     <section className="review-section" id="reviews"><div className="review-heading"><div><p className="store-eyebrow">KIND WORDS</p><h2>Customer <em>reviews</em></h2></div><span>★ {product.avgRating.toFixed(1)} · {product._count.reviews} reviews</span></div>
